@@ -250,7 +250,7 @@ ifso_scope.DispatchAjaxContentLoaded  =  function () {document.dispatchEvent(aja
 			},
 			lookForTriggerTags : function(trigger){
 				if(isNaN(trigger)){
-					var trigger_atts = JSON.parse(trigger);
+					var trigger_atts = JSON.parse(atob(trigger));
 					var tagsSelector = 'IfSoTrigger[tid="'+trigger_atts.id+'"]';
 					Object.keys(trigger_atts).forEach(function (val){if(val!=='id') tagsSelector += '[' + val + '="' + trigger_atts[val] + '"]'});
 				}

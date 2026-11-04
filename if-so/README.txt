@@ -4,7 +4,7 @@ Donate link: https://www.if-so.com/?utm_source=wordpress&utm_medium=readme&utm_c
 Tags: elementor conditions, geolocation, display conditions, A/B Testing, conditional logic
 Requires at least: 5.6
 Tested up to: 7.1
-Stable tag: 1.10.2
+Stable tag: 1.10.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -180,6 +180,13 @@ Yes. If-So operates independently of your theme architecture. It works flawlessl
 
 
 == Changelog ==
+
+
+= 1.10.4 =
+* Refactoring
+* Bug fixes
+* Security fix
+
 
 = 1.10.3 =
 * Security fixes

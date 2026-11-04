@@ -57,6 +57,9 @@ class ExtendedShortcodes {
         elseif(!$ajax)
             $ret = esc_html($before) . $ret . esc_html($after);
 
+        $ret = str_replace(['[',']'],['&#91;','&#93;'],$ret); //Prevent shortcodes from being injected into DKI output
+        if(!$ajax) $ret = wp_kses_post($ret);                 //array_merge(wp_kses_allowed_html('post'),['ifsodki'=>['class'=>true,'dkiatts'=>true]])
+
         return $ret;
     }
 
@@ -66,18 +69,14 @@ class ExtendedShortcodes {
         $ajax = (isset($atts['ajax']) && ($atts['ajax']==='yes' || $atts['ajax']==='true'));
         if($ajax){
             $ajax_triggers_service = AjaxTriggersService::get_instance();
-            if(is_admin() || !$ajax_triggers_service->is_inside_ajax_triggers_request())
+            if(!$ajax_triggers_service->is_inside_ajax_triggers_request())
                 return $ajax_triggers_service->handle_dki($atts);
         }
         $type = $atts['type'];
         $show = (isset($atts['show'])) ? $atts['show'] : '';
         $fallback = (isset($atts['fallback'])) ? $atts['fallback'] : '';
-        if($http_request===null){
-            if(AjaxTriggersService::get_instance()->is_inside_ajax_triggers_request())
-                $http_request = AjaxTriggersService::get_instance()->get_request();
-            else
-                $http_request = \IfSo\PublicFace\Helpers\IfSoHttpGetRequest\IfSoHttpGetRequest::create();
-        }
+        if($http_request===null)
+            $http_request = AjaxTriggersService::get_instance()->get_request();
 
         if($type==='geo'){
             if(empty($fallback)){

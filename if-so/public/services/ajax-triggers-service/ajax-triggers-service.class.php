@@ -121,6 +121,7 @@ class AjaxTriggersService{
             $is_standalone_condition_handle = (!empty($_REQUEST['is_standalone_condition']) && $_REQUEST['is_standalone_condition']);
             $triggers = ($is_standalone_condition_handle) ? json_decode(stripslashes($triggers)) : $triggers;
             if($triggers && is_array($triggers)){
+                ob_start();
                 if($is_standalone_condition_handle){
                     $res = $this->handle_ajax_standalone_condition($triggers,$triggers_service,$http_request);
                 }
@@ -132,15 +133,14 @@ class AjaxTriggersService{
                         elseif(is_array($tr) && is_numeric($tr['id'])){
                             $allowed_attrs = $this->get_atts_for_ajax();
                             $tr = array_filter($tr,function ($key) use ($allowed_attrs){return $key==='id' || in_array($key,$allowed_attrs);},ARRAY_FILTER_USE_KEY);
-                            $tr_key = hash('md5',json_encode($tr));
+                            $tr_key = base64_encode(json_encode($tr));
                             $res->$tr_key = $triggers_service->handle($tr,$http_request);
                         }
                     }
                 }
-
-                if(!empty($res)){
-                    echo json_encode($res);
-                }
+                ob_end_clean();
+                if(!empty($res))
+                    echo wp_json_encode($res,JSON_HEX_TAG | JSON_UNESCAPED_SLASHES);
             }
         }
         wp_die();
@@ -153,9 +153,8 @@ class AjaxTriggersService{
             $attrs = json_decode($attrs_json,true);
             $ret[] = ExtendedShortcodes::get_instance()->render_dki_shortcode($attrs,$request);
         }
-        if(!empty($ret)){
-            echo json_encode($ret);
-        }
+        if(!empty($ret))
+            echo wp_json_encode($ret,JSON_HEX_TAG | JSON_UNESCAPED_SLASHES);
         wp_die();
     }
 

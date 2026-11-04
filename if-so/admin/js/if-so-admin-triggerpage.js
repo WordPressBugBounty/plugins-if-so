@@ -460,7 +460,7 @@
 				},
 				stop: function (e, ui) {
 					$(ui.item).find('textarea').each(function () {
-						tinymce.execCommand('mceAddEditor', true, $(this).attr('id'));
+						tinymce.execCommand('mceAddEditor', true, {id:$(this).attr('id'),options:{force_p_newlines:false}});
 					});
 				}
 		});

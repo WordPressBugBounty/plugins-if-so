@@ -8,18 +8,11 @@
 
 namespace IfSo\Services\TriggerPortService;
 
-use IfSo\PublicFace\Services\AnalyticsService\AnalyticsService;
-
-require_once(IFSO_PLUGIN_BASE_DIR . 'public/services/analytics-service/analytics-service.class.php');
-
 class TriggerImportService{
 
     private static $instance;
-    protected $analytics_service;
 
-    private function __construct(){
-        $this->analytics_service=AnalyticsService::get_instance();
-    }
+    private function __construct(){}
 
     public static function get_instance(){
         if (NULL == self::$instance)
