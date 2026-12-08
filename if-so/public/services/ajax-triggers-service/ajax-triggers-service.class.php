@@ -74,9 +74,10 @@ class AjaxTriggersService{
         return $html;
     }
 
-    public function handle_standalone_condition($content,$default,$rule){
+    public function handle_standalone_condition($content,$default,$rule,$loader=null){
         $default_raw = $default;
-        $loader_anim_type = (empty($rule['loader'])) ? $this->loader_animation_type : $rule['loader'];
+        $loader_anim_type = ($loader===null) ? $this->loader_animation_type : $loader;
+        $content = is_array($content) ? json_encode($content) : $content;
         $content = preg_replace('~[\r\n]+~', '', $content);
         $rule_json = json_encode($rule);
         $hash = $this->hash_standalone_condition($content,$default,$rule_json);
@@ -161,11 +162,12 @@ class AjaxTriggersService{
     public function handle_ajax_standalone_condition($triggers,$triggers_service,$http_request){
         $ret = [];
         foreach($triggers as $trigger){
-            $content = preg_replace('~[\r\n]+~', '', $trigger->content);
+            $content = json_decode(preg_replace('~[\r\n]+~', '', $trigger->content));
             $default = $trigger->default;
             $rule = json_decode($trigger->rule,true);
             $hash = $trigger->hash;
-            $ret[] = (!empty($rule) && $this->verify_condition_integrity($content,$default,$trigger->rule,$hash)) ? $triggers_service->handle_from_data([$rule],[$content],$default,$http_request) : '';
+            $ret[] = (!empty($rule) && $this->verify_condition_integrity($trigger->content,$default,$trigger->rule,$hash)) ?
+                $triggers_service->handle_from_data($rule,$content,$default,$http_request) : '';
         }
         return $ret;
     }

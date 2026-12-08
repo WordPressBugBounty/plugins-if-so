@@ -8,19 +8,16 @@
 namespace IfSo\PublicFace\Helpers\IfSoHttpGetRequest;
 
 class IfSoHttpGetRequest{
-    private $requestURL;
+    private string $requestURL;
+    private array $params;
+    private string $requestType;
+    private string $referrer = '';
 
-    private $params;
-
-    private $requestType;
-
-    private $referrer = '';
-
-    private function __construct($url,$referrer){
+    private function __construct(?string $url,?string $referrer){
         if($url!==null){
             $this->requestURL = $url;
             $this->params = $this->getParamsFromURL($url);
-            $this->referrer = $referrer;
+            $this->referrer = (string) $referrer;
             $this->requestType = 'AJAX';
         }
         else{
@@ -34,15 +31,15 @@ class IfSoHttpGetRequest{
 
         $this->requestURL = urldecode($this->requestURL);
         array_walk_recursive($this->params,function (&$param){
-            $param = urldecode($param);
+            $param = is_string($param) ? urldecode($param) : $param;
         });
     }
 
-    public static function create($url=null, $referrer = ''){
+    public static function create($url=null, $referrer = ''):IfSoHttpGetRequest{
         return new IfSoHttpGetRequest($url,$referrer);
     }
 
-    private function getParamsFromURL($url){
+    private function getParamsFromURL($url):array{
         $ret = [];
         $comp = parse_url($url);
         if(!empty($comp['query'])){
@@ -51,7 +48,7 @@ class IfSoHttpGetRequest{
         return $ret;
     }
 
-    public function getRequestURL(){
+    public function getRequestURL():string{
         return $this->requestURL;
     }
 
@@ -63,15 +60,15 @@ class IfSoHttpGetRequest{
         return null;
     }
 
-    public function getParams(){
+    public function getParams():array{
         return $this->params;
     }
 
-    public function getRequestType(){
+    public function getRequestType():string{
         return $this->requestType;
     }
 
-    public function getReferrer(){
+    public function getReferrer():string{
         return $this->referrer;
     }
 }

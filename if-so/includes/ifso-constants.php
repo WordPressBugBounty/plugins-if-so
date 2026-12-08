@@ -12,6 +12,7 @@ define("IFSO_PLUGIN_BASE_DIR", plugin_dir_path ( dirname( __FILE__ ) ) );
 define("IFSO_PLUGIN_MAIN_FILE_NAME", IFSO_PLUGIN_BASE_DIR . 'if-so.php');
 define("IFSO_PLUGIN_SERVICES_BASE_DIR", IFSO_PLUGIN_BASE_DIR . 'public/services/' );
 define('IFSO_PLUGIN_DIR_URL', plugin_dir_url(dirname(__FILE__)));
+define('IFSO_PLUGIN_NAME', plugin_basename(IFSO_PLUGIN_MAIN_FILE_NAME));
 
-define("IFSO_WP_VERSION", '1.10.4');
+define("IFSO_WP_VERSION", '1.10.5');
 define("IFSO_API_VERSION", 'v3');

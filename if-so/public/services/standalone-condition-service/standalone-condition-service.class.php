@@ -22,16 +22,17 @@ class StandaloneConditionService{
     }
 
     public function render($atts,$isAjax = false){
-        $content = $atts['content'];
+        if(!isset($atts['content']) || empty($atts['rule'])) return;
+        $is_trigger = (is_array($atts['content']) && count($atts['content'])===count($atts['rule']));
+        $content = $is_trigger ? $atts['content'] : [$atts['content']];
         $default_content = htmlspecialchars_decode($atts['default']);
-        $rule = $this->fill_missing_data_rules($atts['rule']);
-        if(!empty($atts['loader'])) $rule['loader'] = $atts['loader'];
-
-        //if($isAjax && !AjaxTriggersService::get_instance()->is_inside_ajax_triggers_request())
+        $loader = (!empty($atts['loader'])) ? $atts['loader'] : null;
+        $rule = $is_trigger ? array_map(function($el){return $this->fill_missing_data_rules($el);},$atts['rule']) :
+                                [$this->fill_missing_data_rules($atts['rule'])];
         if($isAjax)
-            $ret = AjaxTriggersService::get_instance()->handle_standalone_condition($content,$default_content,$rule);
+            $ret = AjaxTriggersService::get_instance()->handle_standalone_condition($content,$default_content,$rule,$loader);
         else
-            $ret = apply_filters('ifso_standalone_condition_content',TriggersService\TriggersService::get_instance()->handle_from_data([$rule],[$content],$default_content));
+            $ret = apply_filters('ifso_standalone_condition_content',TriggersService\TriggersService::get_instance()->handle_from_data($rule,$content,$default_content));
 
         return $ret;
     }

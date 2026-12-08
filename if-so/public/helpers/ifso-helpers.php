@@ -33,6 +33,7 @@ class CookieConsent{
 
     private function __construct(){
         $this->set_consent_manager_type();
+        add_filter( 'wp_consent_api_registered_' . IFSO_PLUGIN_NAME, '__return_true' );
     }
 
     public static function get_instance(){
@@ -49,6 +50,8 @@ class CookieConsent{
             $this->cookie_consent_manager_type = 'hu-compliance';
         elseif(function_exists('cmplz_has_consent'))
             $this->cookie_consent_manager_type ='complianz';
+        elseif(function_exists('wp_has_consent'))
+            $this->cookie_consent_manager_type = 'wp_consent_api';
         else
             $this->cookie_consent_manager_type = apply_filters('ifso_cookie_consent_manager_type',false);
     }
@@ -116,6 +119,11 @@ class CookieConsent{
         return cmplz_has_consent($category);
     }
 
+    private function wp_consent_api_is_category_allowed($category) {
+        $category = $category === 'necessary' ? 'functional' : $category;
+        return wp_has_consent($category);
+    }
+
     private function get_cookie_type($cname){
         $cookie_type = false;
         foreach($this->cookie_types as $type=>$cookies){
@@ -137,8 +145,10 @@ class CookieConsent{
                 $ret = $this->complianz_is_category_allowed($category);
             elseif($this->cookie_consent_manager_type === 'hu-compliance')
                 $ret = $this->hu_compliance_is_category_allowed($category);
+            elseif($this->cookie_consent_manager_type === 'wp_consent_api')
+                $ret = $this->wp_consent_api_is_category_allowed($category);
             elseif($this->cookie_consent_manager_type === 'custom')
-                $ret = apply_filters('ifso_is_cookie_category_allowed',$category);
+                $ret = apply_filters('ifso_is_cookie_category_allowed',true,$category);
             $this->cache_cookie_permission($category,$ret);
         }
         return $ret;
